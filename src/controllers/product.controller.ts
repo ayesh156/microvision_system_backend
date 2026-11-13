@@ -144,8 +144,8 @@ export const getProductSalesHistory = async (req: Request, res: Response, next: 
   try {
     const shopId = getShopId();
     const { id } = req.params;
-    const page = Math.max(1, parseInt(req.query.page as string) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string) || 20));
+    const page = req.query.page ? Math.max(1, parseInt(req.query.page as string) || 1) : 1;
+    const limit = req.query.limit ? Math.min(2000, Math.max(1, parseInt(req.query.limit as string) || 1000)) : 1000;
 
     const result = await productService.getSalesHistory(shopId, id, page, limit);
 

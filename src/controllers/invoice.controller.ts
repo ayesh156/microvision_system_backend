@@ -119,18 +119,18 @@ export const getAllInvoices = async (
 
     const {
       page = '1',
-      limit = '10',
+      limit = '1000',
       status,
       customerId,
       startDate,
       endDate,
       search,
-      sortBy = 'date',
+      sortBy = 'createdAt',
       sortOrder = 'desc',
     } = req.query;
 
-    const pageNum = Math.max(1, parseInt(page as string) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit as string) || 10)); // Max 100 per page
+    const pageNum = page ? Math.max(1, parseInt(page as string) || 1) : 1;
+    const limitNum = limit ? Math.min(2000, Math.max(1, parseInt(limit as string) || 1000)) : 1000;
     const skip = (pageNum - 1) * limitNum;
 
     // Build filter conditions
@@ -165,8 +165,8 @@ export const getAllInvoices = async (
     }
 
     // Build sort options - validate sortBy to prevent invalid fields
-    const validSortFields = ['date', 'total', 'customerName', 'status', 'invoiceNumber', 'createdAt'];
-    const sortField = validSortFields.includes(sortBy as string) ? (sortBy as string) : 'date';
+    const validSortFields = ['createdAt', 'date', 'total', 'customerName', 'status', 'invoiceNumber'];
+    const sortField = validSortFields.includes(sortBy as string) ? (sortBy as string) : 'createdAt';
     const orderBy: Prisma.InvoiceOrderByWithRelationInput = {
       [sortField]: (sortOrder as 'asc' | 'desc') || 'desc',
     };
