@@ -54,11 +54,11 @@ export const getAllProducts = async (req: Request, res: Response, next: NextFunc
       search: typeof search === 'string' ? search : undefined,
       categoryId: typeof categoryId === 'string' ? categoryId : undefined,
       brandId: typeof brandId === 'string' ? brandId : undefined,
-      page: page ? Math.max(1, parseInt(page as string) || 1) : undefined,
-      limit: limit ? Math.min(100, Math.max(1, parseInt(limit as string) || 20)) : undefined,
+      page: page ? Math.max(1, parseInt(page as string) || 1) : 1,
+      limit: limit ? Math.min(2000, Math.max(1, parseInt(limit as string) || 1000)) : 1000,
       lowStock: lowStock === 'true',
-      sortBy: typeof sortBy === 'string' ? sortBy : undefined,
-      sortOrder: (sortOrder as 'asc' | 'desc') || undefined,
+      sortBy: typeof sortBy === 'string' ? sortBy : 'createdAt',
+      sortOrder: (sortOrder as 'asc' | 'desc') || 'desc',
     });
 
     res.json({ 
