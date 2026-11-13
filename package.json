@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "dev:nodemon": "nodemon --watch src --ext ts --exec tsx src/index.ts",
     "build": "npm run prisma:generate && npx tsc",
     "type-check": "tsc --noEmit",
     "postinstall": "prisma generate",
@@ -59,5 +60,10 @@
     "puppeteer": "^24.37.2",
     "tsx": "^4.7.0",
     "typescript": "^5.3.3"
+  },
+  "nodemonConfig": {
+    "watch": ["src"],
+    "ext": "ts",
+    "exec": "npx tsx src/index.ts"
   }
 }

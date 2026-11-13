@@ -27,13 +27,14 @@ export class ProductService {
     const { search, categoryId, brandId, page = 1, limit = 20, lowStock, sortBy = 'name', sortOrder = 'asc' } = params;
 
     // NOTE: MySQL's utf8mb4_unicode_ci collation already performs case-insensitive
-    // matching, so `mode: 'insensitive'` is not needed (and not supported on MySQL).
+    // matching. Trimming search input prevents accidental empty-space filtering.
     const where: Prisma.ProductWhereInput = { shopId };
-    if (search) {
+    const trimmedSearch = search ? search.trim() : undefined;
+    if (trimmedSearch) {
       where.OR = [
-        { name: { contains: search } },
-        { barcode: { contains: search } },
-        { serialNumber: { contains: search } },
+        { name: { contains: trimmedSearch } },
+        { barcode: { contains: trimmedSearch } },
+        { serialNumber: { contains: trimmedSearch } },
       ];
     }
     if (categoryId && categoryId !== 'all') where.categoryId = categoryId;
@@ -84,24 +85,26 @@ export class ProductService {
   async create(shopId: string, data: Prisma.ProductUncheckedCreateInput) {
     const { name, description, price, costPrice, stock, lowStockThreshold, barcode, serialNumber, warranty, warrantyMonths, categoryId, brandId, image } = data;
 
-    if (!name || price === undefined) {
-      throw new AppError('Name and price are required', 400);
+    if (!name || price === undefined || price === null || isNaN(Number(price))) {
+      throw new AppError('A valid name and numeric price are required', 400);
     }
+
+    const numPrice = Number(price);
 
     return prisma.product.create({
       data: {
-        name,
+        name: typeof name === 'string' ? name.trim() : name,
         description,
-        price: new Prisma.Decimal(price.toString()),
-        costPrice: costPrice !== undefined && costPrice !== null ? new Prisma.Decimal(costPrice.toString()) : null,
-        stock: stock ?? 0,
-        lowStockThreshold: lowStockThreshold ?? 10,
-        barcode,
-        serialNumber,
+        price: new Prisma.Decimal(numPrice.toString()),
+        costPrice: costPrice !== undefined && costPrice !== null && costPrice !== '' ? new Prisma.Decimal(Number(costPrice).toString()) : null,
+        stock: stock !== undefined && stock !== null ? Number(stock) : 0,
+        lowStockThreshold: lowStockThreshold !== undefined && lowStockThreshold !== null ? Number(lowStockThreshold) : 10,
+        barcode: barcode ? String(barcode).trim() : null,
+        serialNumber: serialNumber ? String(serialNumber).trim() : null,
         warranty,
-        warrantyMonths: warrantyMonths !== undefined ? Number(warrantyMonths) : null,
-        categoryId,
-        brandId,
+        warrantyMonths: warrantyMonths !== undefined && warrantyMonths !== null ? Number(warrantyMonths) : null,
+        categoryId: categoryId || null,
+        brandId: brandId || null,
         image,
         shopId,
       },

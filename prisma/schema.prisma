@@ -338,6 +338,9 @@ model Product {
   // Media
   image           String?   @db.Text  // Base64 or URL of product image
   
+  // Visibility & Status
+  isActive        Boolean   @default(true)
+  
   // GRN & Purchase tracking
   lastGRNId       String?   // Last GRN that updated this product
   lastGRNDate     DateTime?
