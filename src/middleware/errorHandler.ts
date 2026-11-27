@@ -18,6 +18,7 @@ export class AppError extends Error {
 interface ErrorResponse {
   success: false;
   message: string;
+  code?: string;
   error?: string;
   stack?: string;
 }
@@ -30,6 +31,7 @@ export const errorHandler = (
 ) => {
   let statusCode = 500;
   let message = 'Internal Server Error';
+  let code: string | undefined = (err as { code?: string }).code;
 
   if (err instanceof AppError) {
     statusCode = err.statusCode;
@@ -40,9 +42,11 @@ export const errorHandler = (
   } else if (err.name === 'JsonWebTokenError') {
     statusCode = 401;
     message = 'Invalid token. Please log in again.';
+    code = code || 'TOKEN_INVALID';
   } else if (err.name === 'TokenExpiredError') {
     statusCode = 401;
     message = 'Your token has expired. Please log in again.';
+    code = code || 'TOKEN_EXPIRED';
   } else if (err.name === 'PrismaClientKnownRequestError') {
     // Handle Prisma-specific errors
     const prismaError = err as any;
@@ -93,6 +97,7 @@ export const errorHandler = (
   const response: ErrorResponse = {
     success: false,
     message,
+    ...(code ? { code } : {}),
   };
 
   // 🔒 SECURITY: Never leak internal error details in production.
